@@ -96,11 +96,11 @@ project/
 ├─ dist/                      Generated site output
 ├─ gulpfile.mjs
 ├─ site.config.js
-├─ scss structure.txt
-└─ javascript structure.txt
+├─ scss structure.md
+└─ javascript structure.md
 ```
 
-Read [scss structure.txt](./scss%20structure.txt) for Sass organization and [javascript structure.txt](./javascript%20structure.txt) for adding multiple JavaScript files. Gulp minifies each JavaScript file separately and preserves its path; it does not bundle files or resolve imports.
+Read [scss structure.md](./scss%20structure.md) for Sass organization and [javascript structure.md](./javascript%20structure.md) for adding multiple JavaScript files. Gulp minifies each JavaScript file separately and preserves its path; it does not bundle files or resolve imports.
 
 ## Build stages
 
