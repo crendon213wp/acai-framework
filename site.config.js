@@ -15,6 +15,7 @@ module.exports = {
     },
 
     seo: {
+        openGraphApi: 'https://www.opengraph.to/api/v1/og',
         changefreq: 'weekly',
         priority: 1.0
     }

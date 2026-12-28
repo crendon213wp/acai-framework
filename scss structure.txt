@@ -1,51 +1,51 @@
 Recommended Sass Structure
 
-Keep the Sass system small. A file should have one clear job. When a file starts doing several jobs, split it.
-
-The main file is the map. The smaller files hold the work.
+Keep the Sass system small and organized by responsibility. Start with the files a project needs, then add folders as the styles grow.
 
 src/scss/
-  application.scss          Main entry point. Load the Sass files here.
-
-  base/
-    _index.scss             Forwards the base files.
-    _reset.scss             Browser reset and default element rules.
-    _typography.scss        Fonts, headings, paragraphs, and text styles.
-    _base.scss              Shared rules for html, body, links, and images.
+  application.scss          The single stylesheet entry point.
 
   abstracts/
-    _index.scss             Forwards the shared tools.
-    _variables.scss         Colors, spacing, sizes, and other project values.
-    _mixins.scss            Small Sass patterns used more than once.
-    _functions.scss         Sass functions that return a value.
+    _index.scss             Forwards shared Sass tools.
+    _variables.scss         Colors, spacing, breakpoints, and other tokens.
+    _functions.scss         Functions that return values.
+    _mixins.scss            Reusable style patterns.
+
+  base/
+    _index.scss             Forwards base styles.
+    _reset.scss             Browser reset and default element rules.
+    _typography.scss        Font faces, type scale, and text styles.
+    _base.scss              Shared rules for html, body, links, and images.
 
   layout/
-    _index.scss             Forwards the layout files.
-    _header.scss            Header and navigation layout.
-    _footer.scss            Footer layout.
-    _grid.scss              Containers, rows, columns, and page sections.
+    _index.scss             Forwards layout styles.
+    _header.scss            Site header and navigation layout.
+    _footer.scss            Site footer layout.
+    _grid.scss              Containers and page-level structure.
 
   components/
-    _index.scss             Forwards the reusable interface pieces.
+    _index.scss             Forwards reusable interface pieces.
     _button.scss            Button styles.
     _card.scss              Card styles.
     _modal.scss             Modal styles.
 
-Start with the files already in `base/`. Add `abstracts/`, `layout/`, or `components/` only when the project needs them. Empty folders do not make a project better.
+  pages/
+    _home.scss              Styles unique to a page, when needed.
 
-The entry point can look like this:
+Keep import order explicit in application.scss:
 
 ```scss
 @use 'abstracts' as *;
 @use 'base' as *;
 @use 'layout' as *;
 @use 'components' as *;
+@use 'pages' as *;
 ```
 
-If a folder does not exist yet, do not add its `@use` line. The entry point should describe the files that are actually present.
+Only add an @use line when its folder and index file exist. Sass loads files through the modern @use and @forward module system; do not use the deprecated @import rule.
 
-Use partial filenames that begin with an underscore. Sass will not create a separate CSS file for a partial. The entry point gathers the partials and Gulp writes the finished stylesheet.
+Use an underscore prefix for partials, for example _button.scss. Gulp compiles application.scss and Sass does not emit separate CSS for partials. Keep application.scss as the only non-partial stylesheet unless the project intentionally has multiple entry points.
 
-Good rule: one file, one responsibility. Keep colors and spacing in variables. Keep repeated patterns in mixins. Keep page structure in layout files. Keep the styles for one reusable object together.
+Keep tokens and reusable logic in abstracts, global element rules in base, page structure in layout, and each reusable UI element's styles together in components. Put page-specific rules in pages only when they are substantial enough to deserve their own file.
 
-Do not split a file just to create more files. Split it when the smaller pieces become easier to find, read, and change.
+One file should have one clear job. Split files when that makes code easier to find and maintain, not just to create more files.

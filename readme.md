@@ -1,156 +1,55 @@
-# Acai Framework
+# Acai Framework v2
 
-Acai is a lightweight, Gulp-powered frontend starter for building responsive HTML, CSS, and JavaScript projects. It combines a CDN-first technology stack with Sass, reusable HTML partials, live browser updates, and asset optimization.
+Acai is a lightweight, CDN-first frontend starter for responsive HTML, Sass, and JavaScript projects. Version 2 updates the Gulp toolchain, improves page-level SEO metadata, adds an OpenGraph.to audit command, and documents scalable Sass and JavaScript structures.
 
-The starter removes repetitive setup without hiding the underlying tools. Use the default stack for a fast start, or replace individual pieces as the project grows.
+## Features
 
-## What Is Included
-
-- Gulp 5 development and production build workflow
-- Bootstrap 5 through CDN integration
-- Font Awesome through CDN integration
-- jQuery through CDN integration
-- Sass compilation with modular partials
+- Gulp 5 build, development server, and file watcher
+- Bootstrap 5.3.x, Font Awesome, and Google Fonts through CDN partials
+- Sass modules with the modern `@use` and `@forward` rules
 - Reusable HTML partials with `gulp-file-include`
-- BrowserSync development server and live reload
-- HTML minification
-- CSS minification and source maps
-- JavaScript minification with Terser and source maps
-- Image optimization with imagemin
-- Automatic `robots.txt` copying
-- Automatic sitemap generation from built HTML pages
-- Shared metadata, Open Graph, Twitter card, favicon, font, and stylesheet partials
-- Responsive typography using Sass `clamp()` values
-- GitHub Pages-friendly static output
-
-## Typography System
-
-Acai includes four Google Fonts, each selected for a specific communication role. The fonts are loaded once through `src/partials/head/fonts.html` and exposed through Sass variables in `src/scss/base/_typography.scss`.
-
-| Font | Role | Strategy |
-| --- | --- | --- |
-| Space Grotesk | Brand and headings | Distinctive geometric character for titles, navigation, and high-level identity |
-| Merriweather | Body copy | Serif letterforms that support comfortable reading in longer paragraphs |
-| Montserrat | Interface text | Clean, familiar sans-serif for alternate UI treatments |
-| Barlow | Supporting text | Practical sans-serif for labels and metadata |
-
-### Font Strategy
-
-The system separates display, reading, and supporting typography instead of assigning one font to every element:
-
-- Headings use `$brand-font`, currently Space Grotesk, with a bold weight and a tight `1.15` line height.
-- Paragraphs use `$body-font`, currently Merriweather, with a readable `1.7` line height.
-- Montserrat is available for interface text and alternate UI treatments.
-- Barlow is available for labels, metadata, and supporting text.
-- `$primary-font` and `$secondary-font` remain available as project-level aliases for Montserrat and Barlow.
-
-This role-based approach creates hierarchy while keeping font decisions centralized. To change the visual direction of a project, update the font variables rather than rewriting every component.
-
-All four families include regular and italic variants. Montserrat and Space Grotesk expose numeric weight classes from `100` through `900`; Barlow and Merriweather expose named classes such as `.barlow-bold` and `.merriweather-regular`.
-
-Example:
-
-```html
-<h2 class="space-grotesk-700">A clear display heading</h2>
-<p class="merriweather-regular">Readable supporting content belongs to the body role.</p>
-<span class="barlow-semibold-italic">Supporting metadata</span>
-```
-
-### Responsive Type
-
-Heading and paragraph sizes use Sass `clamp()` values so type scales between mobile and desktop without a collection of breakpoint overrides. The system defines sizes from `h1` through `h7`, plus a responsive paragraph size, in one place.
-
-```scss
-$h1-font: clamp(3rem, 2.5385rem + 2.0513vw, 4rem);
-$p-font: clamp(1rem, 0.8846rem + 0.5128vw, 1.25rem);
-```
+- BrowserSync bound to `127.0.0.1` and opened at its local address
+- HTML, CSS, and JavaScript minification with source maps
+- Raster image optimization with Sharp; unsupported, animated, or larger optimized outputs are kept unchanged
+- `robots.txt` copying and sitemap generation
+- Open Graph, Twitter Card, canonical URL, and page-specific metadata
+- Optional OpenGraph.to SEO and social-preview audit for a deployed URL
 
 ## Requirements
 
-- Node.js `20.19.0` or newer
+- Node.js 22 or newer
 - npm
 
-## Installation
-
-Clone the repository and install its dependencies:
+## Install and run
 
 ```bash
-git clone https://github.com/crendon213wp/acai-framework.git
-cd acai-framework
 npm install
+npm run dev
 ```
 
-Start the development workflow:
+The development task builds the project into `dist/`, opens BrowserSync at `http://127.0.0.1:3000`, and watches HTML, Sass, JavaScript, images, and `robots.txt`. The server is loopback-only and is not reachable from other devices on your network.
+
+To create a production build without starting the server:
 
 ```bash
-gulp
+npm run build
 ```
 
-This runs Gulp, builds the project into `dist/`, starts BrowserSync, and watches HTML, Sass, JavaScript, images, and `robots.txt` for changes.
+## OpenGraph.to SEO check
 
-## Build Commands
+After deploying a page to a publicly accessible HTTP or HTTPS URL, audit it with:
 
 ```bash
-gulp           # Build, serve with BrowserSync, and watch for changes
+npm run seo:check -- https://example.com/
 ```
 
-The default Gulp task runs these stages in order:
+The command reports the API's score, metadata issues, and suggested tags. It does not modify source files; apply the recommendations to the relevant page or shared head partial yourself. The checked page must be publicly accessible and use the same origin as `site.url` in `site.config.js`. The API requires no key and allows up to 10 requests per hour per IP address.
 
-1. Clean `dist/`
-2. Expand HTML partials
-3. Minify built HTML
-4. Compile and minify Sass
-5. Minify project JavaScript
-6. Optimize images
-7. Copy `robots.txt`
-8. Generate a sitemap
-9. Start BrowserSync and file watching
+Update the page metadata in the `@@include` call in each HTML page. `pageUrl` should start and end with `/` for a directory-style page, and the site's base URL in `site.config.js` should not end with `/`.
 
-## Project Structure
+## Site configuration
 
-```text
-project/
-├─ src/
-│  ├─ *.html                 # Page entry points
-│  ├─ partials/              # Shared page fragments
-│  │  ├─ head.html
-│  │  ├─ head/               # Metadata, fonts, social tags, and styles
-│  │  ├─ navbar.html
-│  │  ├─ footer.html
-│  ├─ scss/
-│  │  ├─ application.scss    # Sass entry point
-│  │  └─ base/
-│  │     ├─ _index.scss
-│  │     └─ _typography.scss
-│  ├─ js/app.js
-│  ├─ images/
-│  └─ robots.txt
-├─ dist/                     # Generated output, not source
-├─ site.config.js            # Site and sitemap settings
-├─ gulpfile.js
-├─ package.json
-├─ readme.md
-└─ secure.md
-Include shared navigation, footer, or modal sections the same way:
-
-```html
-```
-
-## Sass Workflow
-
-`src/scss/application.scss` is the Sass entry point:
-
-```scss
-@use 'base' as *;
-```
-
-Add shared tokens, typography roles, and base styles to the modular Sass files under `src/scss/base/`. Gulp compiles the entry point, writes the resulting CSS to `dist/css/`, minifies it, and writes a source map beside it.
-
-Keep design decisions centralized in variables when possible. The font roles and responsive type scale live in `_typography.scss`, so a project can change its visual language without editing every page.
-
-## Site Configuration
-
-Update `site.config.js` with the real project values before deployment:
+Set the project-wide values in `site.config.js` before deployment:
 
 ```javascript
 module.exports = {
@@ -158,40 +57,69 @@ module.exports = {
         title: 'Project Title',
         url: 'https://example.com',
         author: 'Your Name',
-        description: 'Project Description',
+        description: 'A concise description of the site.',
         language: 'en',
         locale: 'en_US'
     },
 
+    og: {
+        siteName: 'Project Title',
+        image: 'https://example.com/images/social-preview.png',
+        imageAlt: 'Description of the social preview image'
+    },
+
     seo: {
+        openGraphApi: 'https://www.opengraph.to/api/v1/og',
         changefreq: 'weekly',
         priority: 1.0
     }
 };
 ```
 
-The site URL is used by the sitemap task. The shared head partials provide page-level metadata and social markup for the HTML entry points.
+The Gulp build uses `site.url` for canonical and Open Graph URLs, and uses the SEO settings for the generated sitemap. Page title and description values are supplied in that page's `head.html` include.
+
+## Project structure
+
+```text
+project/
+├─ src/
+│  ├─ *.html                  Page entry points
+│  ├─ partials/               Shared HTML and head metadata
+│  ├─ scss/
+│  │  ├─ application.scss     Sass entry point
+│  │  └─ base/                Base styles and typography
+│  ├─ js/                     JavaScript files, built separately
+│  ├─ images/
+│  └─ robots.txt
+├─ scripts/
+│  └─ seo-check.js            OpenGraph.to audit command
+├─ dist/                      Generated site output
+├─ gulpfile.mjs
+├─ site.config.js
+├─ scss structure.txt
+└─ javascript structure.txt
+```
+
+Read [scss structure.txt](./scss%20structure.txt) for Sass organization and [javascript structure.txt](./javascript%20structure.txt) for adding multiple JavaScript files. Gulp minifies each JavaScript file separately and preserves its path; it does not bundle files or resolve imports.
+
+## Build stages
+
+The `npm run build` task runs these stages in order:
+
+1. Clean generated output in `dist/`
+2. Expand HTML partials and minify the resulting pages
+3. Compile and minify Sass, then write source maps
+4. Minify each JavaScript file and write source maps
+5. Optimize images
+6. Copy `robots.txt`
+7. Generate a sitemap from built HTML pages
+
+The default `npm run dev` task performs the build, starts BrowserSync, and watches source files. It binds to `127.0.0.1` and opens the local URL automatically; no machine-specific LAN address is used.
 
 ## Deployment
 
-Build the project and publish the generated `dist/` directory to a static host such as GitHub Pages. Before publishing:
-
-
-## Design Philosophy
-
-Acai favors a small, understandable system over a large abstraction layer:
-
+Publish the generated `dist/` directory to a static host such as GitHub Pages. Before publishing, replace placeholder values in `site.config.js`, confirm the canonical page URLs and social preview image, then run `npm run seo:check` against the deployed URL.
 
 ## License
 
-This project is licensed under the MIT License.
-
-## Author
-
-Cisco Rendon
-
-Frontend Systems | Responsive Development | Workflow Architecture | Digital Operations
-
-First started: 2026
-
-Last updated: 2026
+MIT
